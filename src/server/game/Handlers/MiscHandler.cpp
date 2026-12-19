@@ -275,9 +275,6 @@ void WorldSession::HandleWhoOpcode(WorldPacket& recvData)
         {
             excludeBots = true;
 
-            // Ne pas utiliser "-bots" comme critère de recherche standard
-            str[i].clear();
-
             LOG_DEBUG("network.who", "Custom filter: exclude bots");
             continue;
         }
