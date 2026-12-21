@@ -23,9 +23,11 @@
 #include "ObjectMgr.h"
 #include "Pet.h"
 #include "Player.h"
+#include "ScriptMgr.h"
 #include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include <algorithm>
 #include <set>
 
 SpellHistory::Clock::duration const SpellHistory::InfinityCooldownDelay = std::chrono::duration_cast<SpellHistory::Clock::duration>(std::chrono::seconds(MONTH));
@@ -298,6 +300,7 @@ void SpellHistory::StartCooldown(SpellInfo const* spellInfo, uint32 itemId, Spel
     Clock::time_point catrecTime;
     Clock::time_point recTime;
     bool needsCooldownPacket = false;
+    bool cooldownModifiedByScript = false;
 
     // overwrite time for selected category
     if (onHold)
@@ -334,6 +337,21 @@ void SpellHistory::StartCooldown(SpellInfo const* spellInfo, uint32 itemId, Spel
             }
         }
 
+        if (Player* player = _owner->ToPlayer())
+        {
+            int32 previousCooldown = cooldown;
+            int32 previousCategoryCooldown = categoryCooldown;
+            sScriptMgr->OnPlayerModifySpellCooldown(player, spellInfo, cooldown, categoryCooldown);
+            cooldownModifiedByScript = cooldown != previousCooldown || categoryCooldown != previousCategoryCooldown;
+            if (cooldownModifiedByScript)
+            {
+                WorldPacket data;
+                _owner->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, spellInfo->Id,
+                    uint32(std::max({ cooldown, categoryCooldown, 0 })));
+                player->SendDirectMessage(&data);
+            }
+        }
+
         // replace negative cooldowns by 0
         if (cooldown < 0)
             cooldown = 0;
@@ -354,7 +372,7 @@ void SpellHistory::StartCooldown(SpellInfo const* spellInfo, uint32 itemId, Spel
     {
         AddCooldown(spellInfo->Id, itemId, recTime, categoryId, catrecTime, onHold);
 
-        if (needsCooldownPacket)
+        if (needsCooldownPacket && !cooldownModifiedByScript)
         {
             if (Player* playerOwner = GetPlayerOwner())
             {

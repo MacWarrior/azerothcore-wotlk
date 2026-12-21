@@ -25,9 +25,10 @@
 #include "MoveSplineInit.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "ScriptMgr.h"
+#include "SmartScriptMgr.h"
 #include "Spell.h"
 #include "Transport.h"
-#include "SmartScriptMgr.h"
 #include "World.h"
 
 inline G3D::Vector3 PositionToVector3(Position const& p) { return { p.GetPositionX(), p.GetPositionY(), p.GetPositionZ() }; }
@@ -713,7 +714,9 @@ void FlightPathMovementGenerator::DoReset(Player* player)
     }
     init.SetFirstPointId(GetCurrentNode());
     init.SetFly();
-    init.SetVelocity(sWorld->getFloatConfig(CONFIG_TAXI_FLIGHT_SPEED));
+    float speed = sWorld->getFloatConfig(CONFIG_TAXI_FLIGHT_SPEED);
+    sScriptMgr->OnPlayerModifyTaxiSpeed(player, speed);
+    init.SetVelocity(speed);
     init.Launch();
 }
 

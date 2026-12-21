@@ -147,6 +147,11 @@ void ScriptMgr::OnPlayerGiveXP(Player* player, uint32& amount, Unit* victim, uin
     CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_GIVE_EXP, script->OnPlayerGiveXP(player, amount, victim, xpSource));
 }
 
+void ScriptMgr::OnPlayerModifyKillXP(Player const* player, Unit const* victim, uint32& amount)
+{
+    CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_MODIFY_KILL_XP, script->OnPlayerModifyKillXP(player, victim, amount));
+}
+
 bool ScriptMgr::OnPlayerReputationChange(Player* player, uint32 factionID, int32& standing, bool incremental)
 {
     CALL_ENABLED_BOOLEAN_HOOKS(PlayerScript, PLAYERHOOK_ON_REPUTATION_CHANGE, !script->OnPlayerReputationChange(player, factionID, standing, incremental));
@@ -630,6 +635,24 @@ void ScriptMgr::OnPlayerUpdateGatheringSkill(Player *player, uint32 skillId, uin
 void ScriptMgr::OnPlayerUpdateCraftingSkill(Player *player, SkillLineAbilityEntry const* skill, uint32 currentLevel, uint32& gain)
 {
     CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_UPDATE_CRAFTING_SKILL, script->OnPlayerUpdateCraftingSkill(player, skill, currentLevel, gain));
+}
+
+void ScriptMgr::OnPlayerModifyCraftSkillChance(Player const* player, SkillLineAbilityEntry const* skill, int32& chance)
+{
+    CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_MODIFY_CRAFT_SKILL_CHANCE,
+        script->OnPlayerModifyCraftSkillChance(player, skill, chance));
+}
+
+void ScriptMgr::OnPlayerModifyTaxiSpeed(Player const* player, float& speed)
+{
+    CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_MODIFY_TAXI_SPEED, script->OnPlayerModifyTaxiSpeed(player, speed));
+}
+
+void ScriptMgr::OnPlayerModifySpellCooldown(Player const* player, SpellInfo const* spell, int32& cooldown,
+    int32& categoryCooldown)
+{
+    CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_MODIFY_SPELL_COOLDOWN,
+        script->OnPlayerModifySpellCooldown(player, spell, cooldown, categoryCooldown));
 }
 
 bool ScriptMgr::OnPlayerUpdateFishingSkill(Player* player, int32 skill, int32 zone_skill, int32 chance, int32 roll)

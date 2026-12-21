@@ -237,6 +237,10 @@ enum PlayerHook
     PLAYERHOOK_ON_GET_TRAINER_SPELL_STATE,
     PLAYERHOOK_ON_AFTER_TRAIN_SPELL,
     PLAYERHOOK_ON_GET_QUEST_MIN_LEVEL,
+    PLAYERHOOK_ON_MODIFY_CRAFT_SKILL_CHANCE,
+    PLAYERHOOK_ON_MODIFY_TAXI_SPEED,
+    PLAYERHOOK_ON_MODIFY_SPELL_COOLDOWN,
+    PLAYERHOOK_ON_MODIFY_KILL_XP,
     PLAYERHOOK_END
 };
 
@@ -314,6 +318,9 @@ public:
 
     // Called when a player gains XP (before anything is given)
     virtual void OnPlayerGiveXP(Player* /*player*/, uint32& /*amount*/, Unit* /*victim*/, uint8 /*xpSource*/) { }
+
+    // Called after shared kill XP modifiers. Changes apply only to the player's award.
+    virtual void OnPlayerModifyKillXP(Player const* /*player*/, Unit const* /*victim*/, uint32& /*amount*/) { }
 
     // Called when a player's reputation changes (before it is actually changed)
     virtual bool OnPlayerReputationChange(Player* /*player*/, uint32 /*factionID*/, int32& /*standing*/, bool /*incremental*/) { return true; }
@@ -586,6 +593,17 @@ public:
      * @param gain Contains the amount of points that should be added to the Player
      */
     virtual void OnPlayerUpdateCraftingSkill(Player* /*player*/, SkillLineAbilityEntry const* /*skill*/, uint32 /*current_level*/, uint32& /*gain*/) { }
+
+    // Called after computing the recipe's skill-up chance, in tenths of a percentage point.
+    virtual void OnPlayerModifyCraftSkillChance(Player const* /*player*/, SkillLineAbilityEntry const* /*skill*/,
+        int32& /*chance*/) { }
+
+    // Called for each taxi spline with its speed in yards per second.
+    virtual void OnPlayerModifyTaxiSpeed(Player const* /*player*/, float& /*speed*/) { }
+
+    // Called after spell modifiers for active cooldowns, in milliseconds.
+    virtual void OnPlayerModifySpellCooldown(Player const* /*player*/, SpellInfo const* /*spell*/,
+        int32& /*cooldown*/, int32& /*categoryCooldown*/) { }
 
     [[nodiscard]] virtual bool OnPlayerUpdateFishingSkill(Player* /*player*/, int32 /*skill*/, int32 /*zone_skill*/, int32 /*chance*/, int32 /*roll*/) { return true; }
 
