@@ -4974,7 +4974,7 @@ uint32 Player::DurabilityRepair(uint16 pos, bool cost, float discountMod, bool g
     return TotalCost;
 }
 
-void Player::RepopAtGraveyard(bool nearCorpse)
+void Player::RepopAtGraveyard()
 {
     // note: this can be called also when the player is alive
     // for example from WorldSession::HandleMovementOpcodes
@@ -4999,20 +4999,10 @@ void Player::RepopAtGraveyard(bool nearCorpse)
         ClosestGrave = bg->GetClosestGraveyard(this);
     else
     {
-        uint32 graveyardZoneId = GetZoneId();
-
-        if (nearCorpse && HasCorpse())
-        {
-            WorldLocation const& corpseLoc = GetCorpseLocation();
-            uint32 corpseAreaId = 0;
-
-            sMapMgr->GetZoneAndAreaId(PHASEMASK_NORMAL, graveyardZoneId, corpseAreaId, corpseLoc.GetMapId(), corpseLoc.GetPositionX(), corpseLoc.GetPositionY(), corpseLoc.GetPositionZ());
-        }
-
-        if (sBattlefieldMgr->GetBattlefieldToZoneId(graveyardZoneId))
-            ClosestGrave = sBattlefieldMgr->GetBattlefieldToZoneId(graveyardZoneId)->GetClosestGraveyard(this);
+        if (sBattlefieldMgr->GetBattlefieldToZoneId(GetZoneId()))
+            ClosestGrave = sBattlefieldMgr->GetBattlefieldToZoneId(GetZoneId())->GetClosestGraveyard(this);
         else
-            ClosestGrave = sGraveyard->GetClosestGraveyard(this, GetTeamId(), nearCorpse, nearCorpse);
+            ClosestGrave = sGraveyard->GetClosestGraveyard(this, GetTeamId());
     }
 
     // stop countdown until repop

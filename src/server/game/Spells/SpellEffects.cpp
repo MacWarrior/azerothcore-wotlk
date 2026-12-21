@@ -4383,10 +4383,10 @@ void Spell::EffectStuck(SpellEffIndex /*effIndex*/)
             return;
 
         // xinef: player is in corpse
-        bool createCorpse = !target->HasPlayerFlag(PLAYER_FLAGS_GHOST);
-        if (createCorpse)
+        if (!target->HasPlayerFlag(PLAYER_FLAGS_GHOST))
             target->BuildPlayerRepop();
-        target->RepopAtGraveyard(createCorpse);
+
+        target->RepopAtGraveyard();
         return;
     }
 

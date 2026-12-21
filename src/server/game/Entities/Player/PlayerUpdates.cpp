@@ -367,7 +367,7 @@ void Player::Update(uint32 p_time)
         {
             m_deathTimer = 0;
             BuildPlayerRepop();
-            RepopAtGraveyard(true);
+            RepopAtGraveyard();
         }
         else
             m_deathTimer -= p_time;
@@ -895,12 +895,10 @@ bool Player::UpdateCraftSkill(uint32 spellid)
                 sWorld->getIntConfig(CONFIG_SKILL_GAIN_CRAFTING);
             sScriptMgr->OnPlayerUpdateCraftingSkill(this, _spell_idx->second, SkillValue, craft_skill_gain);
 
-            return UpdateSkillPro(
-                _spell_idx->second->SkillLine,
-                CraftSkillGainChance(SkillValue,
-                                     _spell_idx->second->TrivialSkillLineRankHigh,
-                                     _spell_idx->second->TrivialSkillLineRankLow),
-                craft_skill_gain);
+            int32 chance = CraftSkillGainChance(SkillValue, _spell_idx->second->TrivialSkillLineRankHigh,
+                _spell_idx->second->TrivialSkillLineRankLow);
+            sScriptMgr->OnPlayerModifyCraftSkillChance(this, _spell_idx->second, chance);
+            return UpdateSkillPro(_spell_idx->second->SkillLine, chance, craft_skill_gain);
         }
     }
     return false;

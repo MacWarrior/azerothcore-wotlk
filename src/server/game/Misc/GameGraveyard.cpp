@@ -94,7 +94,7 @@ GraveyardStruct const* Graveyard::GetDefaultGraveyard(TeamId teamId)
     return GetGraveyard(teamId == TEAM_HORDE ? HORDE_GRAVEYARD : ALLIANCE_GRAVEYARD);
 }
 
-GraveyardStruct const* Graveyard::GetClosestGraveyard(Player* player, TeamId teamId, bool nearCorpse, bool useCorpseZone)
+GraveyardStruct const* Graveyard::GetClosestGraveyard(Player* player, TeamId teamId, bool nearCorpse)
 {
     uint32 graveyardOverride = 0;
     sScriptMgr->OnPlayerBeforeChooseGraveyard(player, teamId, nearCorpse, graveyardOverride);
@@ -114,10 +114,7 @@ GraveyardStruct const* Graveyard::GetClosestGraveyard(Player* player, TeamId tea
     uint32 zoneId = 0;
     uint32 areaId = 0;
 
-    if (useCorpseZone && player->HasCorpse())
-        sMapMgr->GetZoneAndAreaId(PHASEMASK_NORMAL, zoneId, areaId, mapId, x, y, z);
-    else
-        player->GetZoneAndAreaId(zoneId, areaId);
+    player->GetZoneAndAreaId(zoneId, areaId);
 
     return GetClosestGraveyard(mapId, x, y, z, teamId, areaId, zoneId,
         player->IsClass(CLASS_DEATH_KNIGHT, CLASS_CONTEXT_GRAVEYARD));
